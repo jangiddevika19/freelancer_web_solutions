@@ -152,6 +152,24 @@ const RESOURCE_CATEGORIES = [
 
 const RESOURCES = [
 
+{
+  id: 3,
+  icon: Terminal,
+  category: "interview",
+  tag: "LIMITED OFFER",
+  title: "Java 50 Interview Questions",
+  resourceCode: "JAVA-INTERVIEW-50",
+  description:
+    "A complete Java interview preparation ebook featuring 50 important Core Java and OOP questions, covering Java fundamentals, OOP concepts, Strings, Collections, Exception Handling, Java 8 features and practical interview topics.",
+  level: "Interview Prep",
+  format: "50-Page PDF Ebook · 50 Questions",
+  price: "₹99",
+  amount: "99",
+  originalPrice: "₹299",
+  limitedOffer: true,
+  featured: true,
+},
+
   {
     id: 20,
     icon: BriefcaseBusiness,
@@ -366,20 +384,7 @@ const RESOURCES = [
   // ₹299
   // =========================
 
-  {
-    id: 3,
-    icon: Terminal,
-    category: "interview",
-    tag: "PREMIUM",
-    title: "Java 50 Interview Questions",
-    description:
-      "50 important Core Java and OOP interview questions explained in a simple and practical way.",
-    level: "Interview Prep",
-    format: "50 Interview Questions",
-    price: "₹299",
-    amount: "299",
-    featured: true,
-  },
+ 
 
   {
     id: 10,
@@ -1177,7 +1182,8 @@ const createPaymentOrder = async () => {
         EMAILJS_TEMPLATE_ID,
         {
           resource_title: resource.title,
-          amount: resource.price,
+          // amount: resource.price,
+          amount: `₹${data.amount}`,
           subject: `New Resource Order Created - ${resource.title}`,
           customer_name: cleanName,
           customer_email: cleanEmail,
