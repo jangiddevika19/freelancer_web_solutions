@@ -820,7 +820,7 @@ function ResourceModal({ resource, onClose }) {
   const [paymentStep, setPaymentStep] = useState(() => {
     try {
       return sessionStorage.getItem(`dws_payment_order_${resource?.id}`)
-        ? "payment"
+        ? "order"
         : "details";
     } catch {
       return "details";
@@ -1192,7 +1192,7 @@ const createPaymentOrder = async () => {
         console.warn("Order-created admin email could not be sent:", adminEmailError);
       });
 
-      setPaymentStep("payment");
+      setPaymentStep("order");
       setError("");
     } catch (err) {
       console.error("Payment order creation failed:", err);
@@ -1914,7 +1914,7 @@ const openAnyUPIApp = () => {
           className="
             relative
             w-full
-            max-w-[360px]
+            max-w-[390px]
             max-h-[calc(100dvh-2rem)]
             min-w-0
             overflow-x-hidden
@@ -1976,6 +1976,58 @@ const openAnyUPIApp = () => {
           >
             <X className="h-4 w-4" />
           </button>
+
+          {/* CHECKOUT PROGRESS */}
+          {!submitted && (
+            <div className="relative mb-5 mt-2 pr-1 pt-2">
+              {(() => {
+                const steps = [
+                  { id: "details", number: "01", label: "Details" },
+                  { id: "order", number: "02", label: "Order" },
+                  { id: "payment", number: "03", label: "Payment" },
+                  { id: "confirmation", number: "04", label: "Confirmation" },
+                ];
+                const activeIndex = Math.max(
+                  0,
+                  steps.findIndex((step) => step.id === paymentStep)
+                );
+                return (
+                  <>
+                    <div className="absolute left-[8%] right-[8%] top-[21px] h-1 rounded-full bg-slate-100">
+                      <motion.div
+                        className="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600"
+                        initial={false}
+                        animate={{ width: `${(activeIndex / 3) * 100}%` }}
+                        transition={{ duration: 0.35, ease: EASE }}
+                      />
+                    </div>
+                    <div className="relative grid grid-cols-4 gap-1">
+                      {steps.map((step, index) => {
+                        const complete = index < activeIndex;
+                        const active = index === activeIndex;
+                        return (
+                          <div key={step.id} className="flex min-w-0 flex-col items-center gap-1.5">
+                            <div className={`z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-[8px] font-extrabold transition-colors ${
+                              complete || active
+                                ? "border-sky-600 bg-sky-600 text-white"
+                                : "border-slate-200 bg-white text-slate-400"
+                            }`}>
+                              {complete ? <CheckCircle2 className="h-3.5 w-3.5" /> : step.number}
+                            </div>
+                            <span className={`whitespace-nowrap text-[8px] font-bold sm:text-[9px] ${
+                              active ? "text-sky-700" : complete ? "text-slate-600" : "text-slate-400"
+                            }`}>
+                              {step.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
 
           {/* =================================================
               SUCCESS
@@ -2077,7 +2129,7 @@ const openAnyUPIApp = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-sky-600">
-                    Secure Resource Checkout · Step 1 of 3
+                    Secure Resource Checkout · Step 1 of 4
                   </p>
                   <h2 className="mt-0.5 truncate text-base font-bold leading-tight text-slate-900">
                     {resource.title}
@@ -2164,11 +2216,78 @@ const openAnyUPIApp = () => {
                   </>
                 ) : (
                   <>
-                    Continue to Payment
+                    Create Order & Continue
                     <ArrowRight className="h-3.5 w-3.5" />
                   </>
                 )}
               </button>
+            </div>
+          ) : paymentStep === "order" ? (
+            /* =================================================
+               ORDER CREATED - SECOND STEP
+            ================================================= */
+            <div className="relative">
+              <div className="flex items-center gap-2.5 pr-8">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-600">
+                    Step 2 · Order created
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-bold leading-tight text-slate-900">
+                    Your order is ready
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+                  Order created successfully
+                </p>
+                <p className="mt-2 text-base font-bold text-slate-900">
+                  {resource.title}
+                </p>
+                <div className="mt-3 flex items-center justify-between border-t border-emerald-100 pt-3">
+                  <span className="text-[11px] text-slate-500">Order ID</span>
+                  <span className="max-w-[65%] break-all text-right text-[11px] font-bold text-slate-800">
+                    {orderId}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-500">Amount</span>
+                  <span className="text-base font-black text-slate-900">{resource.price}</span>
+                </div>
+              </div>
+
+              <p className="mt-3 text-[11px] leading-5 text-slate-500">
+                Your order details have been saved. Continue to the payment step when you are ready.
+              </p>
+
+              {error && (
+                <div className="mt-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[9px] leading-4 text-red-600">
+                  {error}
+                </div>
+              )}
+
+              <div className="mt-5 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setPaymentStep("details"); setError(""); }}
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-3 text-[11px] font-bold text-slate-600 transition hover:border-sky-200 hover:text-sky-600"
+                >
+                  <ArrowLeft className="mr-1 inline h-3 w-3" />
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setPaymentStep("payment"); setError(""); }}
+                  className="flex-[1.5] rounded-lg bg-slate-950 px-4 py-3 text-[11px] font-bold text-white transition hover:bg-sky-600"
+                >
+                  Next · Make Payment
+                  <ArrowRight className="ml-1 inline h-3 w-3" />
+                </button>
+              </div>
             </div>
           ) : paymentStep === "confirmation" ? (
             /* =================================================
@@ -2263,7 +2382,7 @@ const openAnyUPIApp = () => {
   </p>
 
   <p className="mt-1 text-[10px] leading-4 text-amber-800">
-    Your confirmation email and resource delivery will be sent to the email address you entered before payment. Your PDF/resource will be shared after successful payment verification.
+    Please enter your correct email address to ensure you receive your payment confirmation and resource delivery updates. Your PDF/resource will be shared after successful payment verification.
   </p>
 
   <p className="mt-1.5 text-[10px] font-bold leading-4 text-amber-800">
@@ -2378,11 +2497,25 @@ const openAnyUPIApp = () => {
                   value={customerName}
                 />
 
-                <input
-                  type="hidden"
-                  name="customer_email"
-                  value={customerEmail}
-                />
+                <div className="mb-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3">
+                  <label className="mb-1 block text-[9px] font-bold uppercase tracking-[0.12em] text-slate-600">
+                    Email address
+                  </label>
+                  <input
+                    type="email"
+                    name="customer_email"
+                    required
+                    maxLength={120}
+                    value={customerEmail}
+                    onChange={(event) => setCustomerEmail(event.target.value)}
+                    autoComplete="email"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[11px] text-slate-800 outline-none focus:border-sky-300 focus:ring-4 focus:ring-sky-50"
+                    placeholder="Enter your email address"
+                  />
+                  <p className="mt-2 text-[9px] leading-4 text-slate-600">
+                    Please enter your correct email address to ensure you receive your payment confirmation and resource delivery updates.
+                  </p>
+                </div>
 
                 {/* UTR */}
 
@@ -2774,328 +2907,108 @@ const openAnyUPIApp = () => {
             </div>
           ) : (
             /* =================================================
-               PAYMENT SCREEN
+               PAYMENT SCREEN - QR FIRST, ORDER DETAILS + 24H NOTICE
             ================================================= */
-
             <>
-              <div className="relative flex items-center gap-2.5 pr-8">
-                <div
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-xl
-                    bg-gradient-to-br
-                    from-sky-500
-                    to-blue-700
-                    text-white
-                  "
-                >
-                  <Icon className="h-4.5 w-4.5" />
-                </div>
-
+              <div className="relative flex items-center justify-between gap-3 pr-8">
                 <div className="min-w-0">
-                  <span
-                    className="
-                      inline-flex
-                      rounded-full
-                      bg-sky-50
-                      px-2
-                      py-0.5
-                      text-[8px]
-                      font-bold
-                      tracking-[0.14em]
-                      text-sky-600
-                    "
-                  >
-                    {resource.tag}
-                  </span>
-
-                  <h2 className="mt-0.5 truncate text-base font-bold leading-tight text-slate-900">
-                    {resource.title}
+                  <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-sky-600">
+                    Step 3 · Make payment
+                  </p>
+                  <h2 className="mt-0.5 text-base font-bold leading-tight text-slate-900">
+                    Scan &amp; Pay {resource.price}
                   </h2>
                 </div>
+                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[8px] font-bold text-emerald-600">
+                  ONE-TIME
+                </span>
               </div>
 
-              <p className="relative mt-3 text-[11px] leading-4.5 text-slate-500">
-                {resource.description}
-              </p>
-
-              <div className="relative mt-3 grid grid-cols-2 gap-1.5">
-                {[
-                  "Structured content",
-                  "Practical resources",
-                  "Interview friendly",
-                  "Easy to revise",
-                ].map((item) => (
-                  <div
-                    key={item}
-                    className="
-                      flex
-                      items-center
-                      gap-1.5
-                      rounded-lg
-                      border
-                      border-slate-100
-                      bg-slate-50/80
-                      px-2
-                      py-1.5
-                      text-[9px]
-                      font-medium
-                      text-slate-600
-                    "
-                  >
-                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
-
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* IMPORTANT PAYMENT NOTICE */}
-
-<div
-  className="
-    relative
-    mt-3
-    rounded-xl
-    border
-    border-amber-100
-    bg-amber-50/70
-    p-3
-  "
->
-  <div className="flex gap-2">
-    <div
-      className="
-        mt-0.5
-        flex
-        h-5
-        w-5
-        shrink-0
-        items-center
-        justify-center
-        rounded-full
-        bg-amber-100
-        text-[10px]
-        font-black
-        text-amber-700
-      "
-    >
-      !
-    </div>
-
-    <div>
-      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-700">
-        Important before payment
-      </p>
-
-      <p className="mt-1 text-[9px] leading-4 text-amber-800">
-        Please make sure you have a valid email address.
-        Your PDF/resource will be shared to the email you
-        provide after successful payment verification.
-      </p>
-
-      <p className="mt-1 text-[9px] font-bold leading-4 text-amber-800">
-        Resource will be delivered via email within 24 hours
-        after manual payment verification.
-      </p>
-
-      <p className="mt-1 text-[9px] font-bold leading-4 text-amber-800">
-        Please note: Payments are non-refundable once the payment is successfully completed.
-      </p>
-    </div>
-  </div>
-</div>
-              {/* CUSTOMER DETAILS ALREADY SAVED WITH ORDER */}
-
+              {/* ORDER DETAILS */}
               <div className="relative mt-3 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-                <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-emerald-700">
-                  Order created successfully
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+                    Order created successfully
+                  </p>
+                  <span className="text-[11px] font-black text-slate-900">
+                    {resource.price}
+                  </span>
+                </div>
                 <p className="mt-1 text-[10px] font-semibold text-slate-800">
-                  {customerName}
+                  {customerName} · {customerEmail}
                 </p>
-                <p className="text-[9px] text-slate-500">
-                  {customerEmail}
-                </p>
-                <p className="mt-1 text-[8px] text-slate-400">
+                <p className="mt-1 break-all text-[8px] text-slate-500">
                   Order ID: {orderId}
                 </p>
               </div>
 
-              {/* PAYMENT BOX */}
+              {/* DELIVERY TIMELINE */}
+              <div className="relative mt-2 rounded-lg border border-sky-100 bg-sky-50/70 px-3 py-2">
+                <p className="text-[9px] leading-4 text-sky-800">
+                  Your resource will be delivered to your email within <span className="font-bold">24 hours</span> after successful payment verification.
+                </p>
+              </div>
 
-              <div
-                className="
-                  relative
-                  mt-3
-                  overflow-hidden
-                  rounded-xl
-                  border
-                  border-slate-200
-                  bg-gradient-to-br
-                  from-slate-50
-                  via-white
-                  to-sky-50
-                  p-3
-                "
+              {/* QR CODE IS NOW NEAR THE TOP OF STEP 3 */}
+              <div className="relative mt-3 flex flex-col items-center rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                <p className="mb-2 text-[9px] font-semibold text-slate-600">
+                  Scan this QR with any UPI app
+                </p>
+                <QRCodeSVG
+                  value={dynamicUpiQR}
+                  size={176}
+                  level="H"
+                  includeMargin={true}
+                  bgColor="#FFFFFF"
+                  fgColor="#000000"
+                />
+                <p className="mt-1.5 text-[9px] font-semibold text-slate-600">
+                  Scan &amp; Pay {resource.price}
+                </p>
+                {/* <p className="mt-1 text-[9px] font-medium text-slate-400">
+                  UPI ID: {FAMPAY_UPI_ID}
+                </p> */}
+                <p className="mt-1 text-center text-[8px] text-slate-400">
+                  Google Pay · PhonePe · Paytm · Any UPI app
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={openAnyUPIApp}
+                className="relative mt-2.5 w-full rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 px-4 py-3 text-[11px] font-bold text-white shadow-sm transition hover:from-sky-500 hover:to-blue-600 active:scale-[0.98]"
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[8px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                      Get access
-                    </p>
+                Open UPI Payment App
+              </button>
 
-                    <p className="mt-0.5 text-lg font-black text-slate-900">
-                      {resource.price}
-                    </p>
-                  </div>
-
-                  <div className="rounded-full bg-emerald-50 px-2 py-1 text-[8px] font-bold text-emerald-600">
-                    ONE-TIME
-                  </div>
-                </div>
-
-                {/* PAYMENT APPS */}
-
-<div className="mt-3">
-  <p className="mb-2 text-center text-[9px] font-semibold text-slate-500">
-    Step 1 · Pay using your preferred UPI app or scan the QR code
-  </p>
-
-  <button
-    type="button"
-    onClick={openAnyUPIApp}
-    className="
-  w-full
-  rounded-xl
-  bg-gradient-to-r
-  from-sky-600
-  to-blue-700
-  px-4
-  py-3
-  text-[11px]
-  font-bold
-  text-white
-  shadow-sm
-  transition
-  hover:from-sky-500
-  hover:to-blue-600
-  active:scale-[0.98]
-"
-  >
-    Open UPI Payment App
-  </button>
-</div>
-
-{/* DYNAMIC UPI QR */}
-
-<div
-  className="
-    mt-2.5
-    flex
-    flex-col
-    items-center
-    rounded-lg
-    border
-    border-slate-100
-    bg-white
-    p-2.5
-    shadow-sm
-  "
->
-  <QRCodeSVG
-    value={dynamicUpiQR}
-    size={160}
-    level="H"
-    includeMargin={true}
-    bgColor="#FFFFFF"
-    fgColor="#000000"
-  />
-
-  <p className="mt-1.5 text-[9px] font-semibold text-slate-500">
-    Or Scan &amp; Pay {resource.price}
-  </p>
-
-  <p className="mt-1 text-[9px] font-medium text-slate-400">
-    UPI ID: {FAMPAY_UPI_ID}
-  </p>
-
-  <p className="mt-1 text-center text-[8px] text-slate-400">
-    Scan using Google Pay, PhonePe, Paytm or any compatible UPI app.
-  </p>
-</div>
-</div>
-
-              {/* ERROR */}
+              <p className="relative mt-2 text-center text-[9px] leading-4 text-slate-500">
+                After payment, tap Next to fill in your UTR and upload the payment screenshot.
+              </p>
 
               {error && (
-                <div
-                  className="
-                    relative
-                    mt-2.5
-                    rounded-lg
-                    border
-                    border-red-100
-                    bg-red-50
-                    px-3
-                    py-2
-                    text-[9px]
-                    leading-4
-                    text-red-600
-                  "
-                >
+                <div className="relative mt-2.5 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[9px] leading-4 text-red-600">
                   {error}
                 </div>
               )}
 
-              {/* COMPLETED PAYMENT */}
-
-              <div className="relative mt-3">
+              <div className="relative mt-3 flex gap-2">
                 <button
                   type="button"
-                  onClick={
-                    handleCompletedPayment
-                  }
-                  className="
-                    group
-                    flex
-                    w-full
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-lg
-                    bg-slate-950
-                    px-5
-                    py-2.5
-                    text-[10px]
-                    font-bold
-                    text-white
-                    shadow-[0_8px_20px_rgba(15,23,42,0.18)]
-                    transition-all
-                    hover:bg-sky-600
-                  "
+                  onClick={() => { setPaymentStep("order"); setError(""); }}
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-3 text-[10px] font-bold text-slate-600 transition hover:border-sky-200 hover:text-sky-600"
                 >
-                  I've Completed Payment – Fill Details
-
-                  <ArrowRight
-                    className="
-                      h-3.5
-                      w-3.5
-                      transition-transform
-                      group-hover:translate-x-1
-                    "
-                  />
+                  <ArrowLeft className="mr-1 inline h-3 w-3" />
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompletedPayment}
+                  className="flex-[1.5] rounded-lg bg-slate-950 px-3 py-3 text-[10px] font-bold text-white shadow-sm transition hover:bg-sky-600"
+                >
+                  Next · Payment Form
+                  <ArrowRight className="ml-1 inline h-3 w-3" />
                 </button>
               </div>
-
-              <p className="relative mt-2 text-center text-[8px] leading-3.5 text-slate-400">
-                Return to this page after completing payment. Tap “I've Completed Payment – Fill Details”, then enter your UTR and upload the payment screenshot. Your name, email and Order ID are already saved, so you do not need to enter them again.
-              </p>
             </>
           )}
         </motion.div>
