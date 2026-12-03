@@ -1,5 +1,5 @@
 
-import { Sparkles, Play } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 export default function FeaturedVideo() {
   return (
@@ -38,6 +38,7 @@ export default function FeaturedVideo() {
               controls
               playsInline
               preload="metadata"
+              controlsList="nodownload"
               className="aspect-video w-full object-contain"
             >
               <source
@@ -47,24 +48,23 @@ export default function FeaturedVideo() {
               Your browser does not support video playback.
             </video>
 
+            {/* Brand Information */}
             <div className="flex items-center justify-between border-t border-white/10 bg-slate-950 px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-                  <Play size={15} fill="currentColor" />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-white sm:text-sm">
-                    Devika Web Solutions
-                  </p>
-                  <p className="mt-0.5 text-[10px] text-slate-400 sm:text-xs">
-                    Platform Overview
-                  </p>
-                </div>
+
+              <div>
+                <p className="text-xs font-semibold text-white sm:text-sm">
+                  Devika Web Solutions
+                </p>
+
+                <p className="mt-0.5 text-[10px] text-slate-400 sm:text-xs">
+                  Platform Overview
+                </p>
               </div>
 
               <span className="text-[10px] font-medium tracking-wider text-slate-400 sm:text-xs">
                 BUILD. LEARN. GROW.
               </span>
+
             </div>
           </div>
         </div>
