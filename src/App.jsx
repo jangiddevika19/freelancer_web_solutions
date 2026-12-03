@@ -7,6 +7,7 @@ import Navbar from "./components/layouts/Navbar";
 import DevIntro from "./components/Devintro";
 
 import Hero from "./components/home/Hero";
+import FeaturedVideo from "./components/home/FeaturedVideo";
 import Services from "./pages/Services";
 import Portfolio from "./pages/Portfolio";
 import Pricing from "./pages/Pricing";
@@ -48,11 +49,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <ResourceHub />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -65,11 +62,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <CustomNotes />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -82,11 +75,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <Quiz />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -99,11 +88,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <Resources />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -116,11 +101,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <FreeResources />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -133,11 +114,7 @@ function App() {
     return (
       <div className="min-h-screen bg-white">
         <Contact />
-
-        {/* REVIEW POPUP */}
         <ReviewPopup />
-
-        {/* ONLINE VISITORS */}
         <OnlineVisitors />
       </div>
     );
@@ -175,6 +152,9 @@ function App() {
           <Hero ready={!showIntro} />
         </section>
 
+        {/* FEATURED PLATFORM VIDEO */}
+        <FeaturedVideo />
+
         {/* SERVICES */}
         <section id="services">
           <Services />
@@ -206,14 +186,10 @@ function App() {
         </section>
       </main>
 
-      {/* =================================================
-          REVIEW RATING POPUP
-      ================================================= */}
+      {/* REVIEW RATING POPUP */}
       <ReviewPopup />
 
-      {/* =================================================
-          FLOATING RESOURCES BUTTON
-      ================================================= */}
+      {/* FLOATING RESOURCES BUTTON */}
       <motion.a
         href="/resource-hub"
         initial={{
@@ -239,46 +215,22 @@ function App() {
           scale: 0.94,
         }}
         className="
-          fixed
-          right-3
-          bottom-24
-          z-[70]
-
-          flex
-          items-center
-          gap-2
-
-          rounded-full
-          border
-          border-sky-200
-
-          bg-white
-          px-3
-          py-2.5
-
+          fixed right-3 bottom-24 z-[70]
+          flex items-center gap-2
+          rounded-full border border-sky-200
+          bg-white px-3 py-2.5
           shadow-[0_12px_35px_rgba(14,165,233,0.22)]
-
           backdrop-blur-xl
-
-          sm:right-5
-          sm:bottom-8
-          sm:gap-2.5
-          sm:px-4
-          sm:py-3
-
+          sm:right-5 sm:bottom-8 sm:gap-2.5
+          sm:px-4 sm:py-3
           cursor-pointer
         "
       >
         {/* Glow */}
         <motion.span
           className="
-            pointer-events-none
-            absolute
-            inset-0
-            -z-10
-            rounded-full
-            bg-sky-400/30
-            blur-xl
+            pointer-events-none absolute inset-0 -z-10
+            rounded-full bg-sky-400/30 blur-xl
           "
           animate={{
             opacity: [0.25, 0.65, 0.25],
@@ -303,20 +255,13 @@ function App() {
             ease: "easeInOut",
           }}
           className="
-            flex
-            h-8
-            w-8
-            shrink-0
-            items-center
-            justify-center
-            rounded-full
-            bg-gradient-to-br
-            from-sky-500
-            to-sky-700
+            flex h-8 w-8 shrink-0
+            items-center justify-center
+            rounded-full bg-gradient-to-br
+            from-sky-500 to-sky-700
             text-white
             shadow-[0_5px_15px_rgba(14,165,233,0.35)]
-            sm:h-9
-            sm:w-9
+            sm:h-9 sm:w-9
           "
         >
           <BookOpen className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
@@ -326,12 +271,8 @@ function App() {
         <div className="flex flex-col leading-none">
           <span
             className="
-              flex
-              items-center
-              gap-1
-              text-[10px]
-              font-semibold
-              text-sky-500
+              flex items-center gap-1
+              text-[10px] font-semibold text-sky-500
               sm:text-[11px]
             "
           >
@@ -341,10 +282,7 @@ function App() {
 
           <span
             className="
-              mt-1
-              text-xs
-              font-bold
-              text-slate-900
+              mt-1 text-xs font-bold text-slate-900
               sm:text-sm
             "
           >
@@ -363,29 +301,21 @@ function App() {
             ease: "easeInOut",
           }}
           className="
-            ml-0.5
-            flex
-            h-6
-            w-6
-            shrink-0
-            items-center
-            justify-center
-            rounded-full
-            bg-slate-900
-            text-white
-            shadow-sm
-            sm:h-7
-            sm:w-7
+            ml-0.5 flex h-6 w-6 shrink-0
+            items-center justify-center
+            rounded-full bg-slate-900
+            text-white shadow-sm
+            sm:h-7 sm:w-7
           "
         >
           <ArrowUpRight className="h-3.5 w-3.5" />
         </motion.span>
       </motion.a>
 
-      {/* ================= ONLINE VISITORS ================= */}
+      {/* ONLINE VISITORS */}
       <OnlineVisitors />
 
-      {/* ================= FOOTER ================= */}
+      {/* FOOTER */}
       <Footer />
     </>
   );
