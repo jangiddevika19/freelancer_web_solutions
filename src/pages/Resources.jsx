@@ -152,6 +152,40 @@ const RESOURCE_CATEGORIES = [
 
 const RESOURCES = [
 
+ // =========================
+// ₹49 – React & MERN
+// =========================
+
+{
+  id: 14,
+  icon: Code2,
+  category: "interview",
+  tag: "INTERVIEW",
+  title: "React 20 Interview Questions",
+  description:
+    "20 important React interview questions covering JSX, components, props, state, Hooks, Virtual DOM, Context API, routing, API integration, performance and other essential React concepts.",
+  level: "React Interview Prep",
+  format: "20 Interview Questions",
+  price: "₹49",
+  amount: "49",
+  featured: true,
+},
+
+{
+  id: 16,
+  icon: Code2,
+  category: "interview",
+  tag: "INTERVIEW",
+  title: "MERN 20 Interview Questions",
+  description:
+    "20 important MERN Stack interview questions covering MongoDB, Express.js, React.js, Node.js, REST APIs, authentication, JWT, database integration, deployment and other essential MERN concepts.",
+  level: "MERN Interview Prep",
+  format: "20 Interview Questions",
+  price: "₹49",
+  amount: "49",
+  featured: true,
+},
+
 {
   id: 3,
   icon: Terminal,
@@ -314,35 +348,7 @@ const RESOURCES = [
   // ₹149
   // =========================
 
-  {
-    id: 14,
-    icon: Code2,
-    category: "interview",
-    tag: "INTERVIEW",
-    title: "React 20 Interview Questions",
-    description:
-      "20 important React interview questions covering JSX, components, props, state, Hooks, Virtual DOM, Context API, routing, API integration, performance and other essential React concepts.",
-    level: "React Interview Prep",
-    format: "20 Interview Questions",
-    price: "₹149",
-    amount: "149",
-    featured: true,
-  },
-
-  {
-    id: 16,
-    icon: Code2,
-    category: "interview",
-    tag: "INTERVIEW",
-    title: "MERN 20 Interview Questions",
-    description:
-      "20 important MERN Stack interview questions covering MongoDB, Express.js, React.js, Node.js, REST APIs, authentication, JWT, database integration, deployment and other essential MERN concepts.",
-    level: "MERN Interview Prep",
-    format: "20 Interview Questions",
-    price: "₹149",
-    amount: "149",
-    featured: true,
-  },
+  
 
 
   // =========================
